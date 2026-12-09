@@ -47,3 +47,6 @@ def write_zip(path, trplay_path):
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.write(trplay_path, os.path.basename(trplay_path))
     return path
+
+if __name__ == "__main__":
+    print(write_trplay("sample.trplay"))

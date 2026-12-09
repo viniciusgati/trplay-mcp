@@ -720,18 +720,43 @@ def _handle(req):
         _err(rid, -32601, "metodo nao suportado: %s" % method)
 
 
+def _cli_main(argv):
+    import argparse
+    ap = argparse.ArgumentParser(
+        prog="trplay-mcp",
+        description="Consulta trace .trplay (TDS Replay/Protheus).")
+    ap.add_argument("action", choices=["summary", "files", "at", "var",
+                                       "stack", "grep"])
+    ap.add_argument("path", help=".trplay ou .zip")
+    ap.add_argument("file", nargs="?", help="fonte (ex.: OFINJD10.PRW)")
+    ap.add_argument("line", nargs="?", type=int)
+    ap.add_argument("name", nargs="?", help="variavel (action=var)")
+    ap.add_argument("--text", help="busca (action=grep)")
+    ap.add_argument("--q", default="", help="filtro de fonte (action=files)")
+    ap.add_argument("--hit", type=int, default=1)
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--mode", choices=["touched", "state", "both"],
+                    default="touched")
+    ap.add_argument("--include-nil", action="store_true")
+    ap.add_argument("--max-chars", type=int, default=120)
+    ap.add_argument("--limit", type=int, default=20)
+    ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--depth", type=int, default=8)
+    ns = ap.parse_args(argv)
+    args = vars(ns)
+    args["action"] = args.pop("action")
+    args["path"] = args.pop("path")
+    args["include_nil"] = args.pop("include_nil")
+    args["max_chars"] = args.pop("max_chars")
+    for k in ("file", "line", "name"):
+        if args.get(k) is None:
+            args.pop(k, None)
+    print(_call(args))
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--cli":
-        # uso manual: server.py --cli at <path> <file> <line>
-        a = sys.argv[2:]
-        args = {"action": a[0], "path": a[1]}
-        if len(a) > 2:
-            args["file"] = a[2]
-        if len(a) > 3:
-            args["line"] = int(a[3])
-        if len(a) > 4:
-            args["name"] = a[4]
-        print(_call(args))
+        _cli_main(sys.argv[2:])
         return
     for line in sys.stdin:
         line = line.strip()
